@@ -1,0 +1,166 @@
+{
+ "versie": 1,
+ "standaard": {
+  "trainer_id": "trainer-1",
+  "locatie_id": "locatie-1",
+  "groep_id": "groep-1",
+  "uitvoeringsvorm_id": "",
+  "tijd": "19:00"
+ },
+ "trainers": [
+  {
+   "id": "trainer-1",
+   "naam": "Erik van den Akker"
+  }
+ ],
+ "locaties": [
+  {
+   "id": "locatie-1",
+   "naam": "Scopias, Sportpark Vrijenbroek, Venlo"
+  }
+ ],
+ "groepen": [
+  {
+   "id": "groep-1",
+   "naam": "Scopias Prestatief"
+  },
+  {
+   "id": "groep-2",
+   "naam": "Irene, voetbal Onder 19 2"
+  }
+ ],
+ "uitvoeringsvormen": [
+  {
+   "id": "vorm-1",
+   "naam": "Van Boven naar onder"
+  },
+  {
+   "id": "vorm-2",
+   "naam": "Staand in Groep"
+  },
+  {
+   "id": "vorm-3",
+   "naam": "Lopend over parcours of parcourtjes"
+  },
+  {
+   "id": "vorm-4",
+   "naam": "Kern 2 van de training"
+  },
+  {
+   "id": "vorm-5",
+   "naam": "Op de plek"
+  },
+  {
+   "id": "vorm-6",
+   "naam": "Baan"
+  },
+  {
+   "id": "vorm-7",
+   "naam": "Weg"
+  },
+  {
+   "id": "vorm-8",
+   "naam": "Intervallen"
+  },
+  {
+   "id": "vorm-9",
+   "naam": "Tempo's in Baan 1/2"
+  },
+  {
+   "id": "vorm-10",
+   "naam": "Herstel in Baan 3/4"
+  },
+  {
+   "id": "vorm-11",
+   "naam": "Versnellingen Baan 5/6"
+  },
+  {
+   "id": "vorm-12",
+   "naam": "Buiten baan om teruglopen"
+  },
+  {
+   "id": "vorm-13",
+   "naam": "Dit onderdeel niet uitvoeren"
+  },
+  {
+   "id": "vorm-14",
+   "naam": "Heuvel"
+  }
+ ],
+ "trainingstypes": [
+  {
+   "id": "type-1",
+   "naam": "Lange duur"
+  },
+  {
+   "id": "type-2",
+   "naam": "Drempel"
+  },
+  {
+   "id": "type-3",
+   "naam": "VO2 max"
+  },
+  {
+   "id": "type-4",
+   "naam": "Wedstrijdtempo"
+  },
+  {
+   "id": "type-5",
+   "naam": "Snelheid"
+  },
+  {
+   "id": "type-6",
+   "naam": "Heuvel-Fartlek"
+  },
+  {
+   "id": "type-7",
+   "naam": "Rustige Duurloop"
+  },
+  {
+   "id": "type-8",
+   "naam": "Herstel Interval"
+  }
+ ],
+ "intensiteiten": [
+  {
+   "id": "rpe-1",
+   "naam": "01 - Minimaal -Nauwelijks trainingsbelasting. Voelt bijna als wandelen/herstel."
+  },
+  {
+   "id": "rpe-2",
+   "naam": "02 - Zeer licht -Zeer gemakkelijk; je houdt dit vrijwel onbeperkt vol."
+  },
+  {
+   "id": "rpe-3",
+   "naam": "03 - Licht -Duidelijk trainen, maar comfortabel. Geen relevante vermoeidheidsopbouw."
+  },
+  {
+   "id": "rpe-4",
+   "naam": "04 - Licht-matig -Je voelt de training, maar hebt voortdurend ruime reserve."
+  },
+  {
+   "id": "rpe-5",
+   "naam": "05 - Matig -Serieuze training, maar goed controleerbaar. Je moet werken, zonder diep te gaan."
+  },
+  {
+   "id": "rpe-6",
+   "naam": "06 - Stevig -Duidelijke vermoeidheidsopbouw. Concentratie en inspanning nodig, maar nog beheerst."
+  },
+  {
+   "id": "rpe-7",
+   "naam": "07 - Zwaar -Zware training. Laatste deel vereist doorzetten; beperkte reserve aan het einde."
+  },
+  {
+   "id": "rpe-8",
+   "naam": "08 - Zeer zwaar -Grote vermoeidheidsopbouw. Laatste herhalingen/kilometers zijn moeilijk; weinig reserve."
+  },
+  {
+   "id": "rpe-9",
+   "naam": "09 - Bijna maximaal -Zeer zware sessie. Je kunt de geplande belasting nét volbrengen; nauwelijks extra werk mogelijk."
+  },
+  {
+   "id": "rpe-10",
+   "naam": "10 - Maximaal -Uitputtende inspanning. Geen betekenisvolle reserve; meer volume/intensiteit was niet haalbaar."
+  }
+ ]
+}
