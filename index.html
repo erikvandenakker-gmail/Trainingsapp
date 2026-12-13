@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trainingsapp</title>
+<meta name="claude:search" content="Persoonlijke hardloop-trainingsapp voor de telefoon. Je stelt een nieuwe training samen, kopieert een prompt naar een AI-chat en plakt het antwoord terug; trainingen worden lokaal bewaard en als overzichtelijk trainingsformulier met blokken getoond. Donker en oranje sportief ontwerp met onderbalk-navigatie, vergelijkbaar met een simpele running coach app.">
+<meta name="theme-color" content="#16181d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#121317);--card:light-dark(#fff,#1c1e24);--ink:light-dark(#16181d,#f1f1f3);--mute:light-dark(#62656e,#a0a3ad);--line:light-dark(#e2e1dc,#2c2f37);--acc:#ff5a1f;--acc-ink:#fff;--top:#16181d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:"Barlow Condensed",Inter,sans-serif;line-height:1.05;margin:0}
+header{background:var(--top);color:#fff;padding:18px 16px 22px}
+header .in{max-width:720px;margin:auto}
+header h1{font-size:38px}
+header p{margin:4px 0 0;color:#b8bac2;font-size:15px}
+main{max-width:720px;margin:auto;padding:16px}
+section[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:24px;margin-bottom:10px}
+label{display:block;font-size:14px;font-weight:500;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+button{font:600 16px Inter,sans-serif;min-height:46px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.step{display:flex;gap:10px;align-items:center;margin-bottom:6px}
+.step b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:15px}
+.hint{font-size:14px;color:var(--mute);margin:6px 0 0}
+.msg{font-size:14px;margin-top:8px;min-height:1.2em}
+.msg.err{color:#d43a2a}.msg.ok{color:#1f8a4c}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;width:100%;padding:12px}
+.date{background:var(--bg);border-radius:10px;text-align:center;padding:6px 0;font-family:"Barlow Condensed",sans-serif;line-height:1}
+.date strong{display:block;font-size:24px}.date span{font-size:13px;color:var(--mute)}
+.item h3{font-size:20px}.item small{color:var(--mute);font-weight:400}
+.tag{font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--bg);color:var(--mute);white-space:nowrap}
+.tag.done{background:#1f8a4c;color:#fff}
+.hero{background:var(--top);color:#fff;border-radius:14px;padding:18px;margin-bottom:14px}
+.hero h2{font-size:34px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:12px}
+.hero .meta div{font-size:13px;color:#b8bac2}.hero .meta strong{display:block;font:700 26px "Barlow Condensed",sans-serif;color:#fff}
+.hero p{margin:10px 0 0;color:#d4d5da}
+.bar{display:flex;height:10px;border-radius:99px;overflow:hidden;margin-top:14px;background:#2c2f37}
+.blk{display:grid;grid-template-columns:6px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.blk:first-of-type{border-top:0}
+.blk i{border-radius:3px}
+.blk h3{font-size:20px}
+.blk .kv{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);margin-top:2px}
+.blk .kv b{color:var(--ink);font-weight:600}
+.blk p{margin:4px 0 0}
+.empty{text-align:center;color:var(--mute);padding:30px 10px}
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav a{display:grid;place-items:center;gap:2px;padding:9px 0 10px;color:var(--mute);text-decoration:none;font-size:13px;font-weight:500;min-height:56px}
+nav a svg{width:24px;height:24px}
+nav a.on{color:var(--acc)}
+pre{white-space:pre-wrap;background:var(--bg);border-radius:10px;padding:10px;font-size:13px;max-height:200px;overflow:auto}
+@media(prefers-reduced-motion:no-preference){button{transition:filter .15s}button:active{filter:brightness(.9)}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1 id="ttl">Nieuwe training</h1><p id="sub">Stel in, laat de AI genereren, plak terug.</p></div></header>
+<main>
+
+<section id="v-nieuw">
+  <div class="card">
+    <div class="step"><b>1</b><h2>Configureer</h2></div>
+    <div class="row">
+      <div><label for="f-datum">Datum</label><input type="date" id="f-datum"></div>
+      <div><label for="f-type">Type</label><select id="f-type"></select></div>
+      <div><label for="f-duur">Duur (min)</label><input type="number" id="f-duur" inputmode="numeric" value="50"></div>
+      <div><label for="f-km">Afstand (km, optioneel)</label><input type="number" id="f-km" inputmode="decimal" step="0.1"></div>
+      <div><label for="f-tempo">Rustig tempo (min/km)</label><input id="f-tempo" placeholder="6:00"></div>
+      <div><label for="f-hf">Max. hartslag</label><input type="number" id="f-hf" inputmode="numeric" placeholder="185"></div>
+    </div>
+    <label for="f-doel">Doel</label><input id="f-doel" placeholder="Bijv. halve marathon onder 1:50 in april">
+    <label for="f-wens">Extra wensen</label><textarea id="f-wens" placeholder="Bijv. lichte vermoeidheid, liefst vlak parcours"></textarea>
+  </div>
+  <div class="card">
+    <div class="step"><b>2</b><h2>Kopieer de prompt</h2></div>
+    <p class="hint">Plak hem in ChatGPT of Claude. De prompt bevat je laatste trainingen als context.</p>
+    <div class="btns"><button class="pri" id="b-prompt">Kopieer prompt</button><button id="b-toon">Toon prompt</button></div>
+    <pre id="p-out" hidden></pre>
+    <div class="msg" id="m-prompt"></div>
+  </div>
+  <div class="card">
+    <div class="step"><b>3</b><h2>Plak het antwoord</h2></div>
+    <textarea id="f-ant" placeholder="Plak hier het volledige antwoord van de AI"></textarea>
+    <div class="btns"><button class="pri" id="b-save">Opslaan en bekijken</button></div>
+    <div class="msg" id="m-save"></div>
+  </div>
+</section>
+
+<section id="v-historie" hidden><div class="list" id="lijst"></div></section>
+
+<section id="v-training" hidden><div id="tview"></div></section>
+
+<section id="v-data" hidden>
+  <div class="card">
+    <h2>Backup</h2>
+    <p class="hint">Je trainingen staan alleen op dit toestel. Maak af en toe een backup en zet die in je OneDrive.</p>
+    <div class="btns"><button class="pri" id="b-dl">Download backup</button><button id="b-cp">Kopieer backup</button></div>
+    <label for="f-imp">Backup terugzetten (.json)</label><input type="file" id="f-imp" accept=".json,application/json">
+    <div class="msg" id="m-data"></div>
+  </div>
+  <div class="card">
+    <h2>Voorbeelddata</h2>
+    <p class="hint">De app start met drie voorbeeldtrainingen. Verwijder ze als je met je eigen data begint.</p>
+    <div class="btns"><button id="b-wis">Wis voorbeelden</button><button id="b-vb">Zet voorbeelden terug</button></div>
+    <div class="msg" id="m-vb"></div>
+  </div>
+</section>
+
+</main>
+
+<nav>
+  <a href="#nieuw" data-v="nieuw"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Nieuw</a>
+  <a href="#historie" data-v="historie"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Historie</a>
+  <a href="#training" data-v="training"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M9 2h6"/></svg>Training</a>
+  <a href="#data" data-v="data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Data</a>
+</nav>
+
+<script>
+{
+const KEY='trainingsapp.v1';
+const TYPES=['Duurloop','Lange duurloop','Interval','Tempoduurloop','Herstelloop','Heuveltraining','Fartlek'];
+const FASE={'Warming-up':'#f2b134','Kern':'#ff5a1f','Herstel':'#5aa9e6','Cooling-down':'#7bc47f'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const addDays=(n)=>{const d=new Date();d.setDate(d.getDate()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+const VOORBEELD=()=>[
+ {id:'vb1',vb:true,datum:addDays(-6),type:'Duurloop',titel:'Rustige duurloop',doel:'Aerobe basis opbouwen',duurMin:45,afstandKm:7.5,status:'gedaan',notities:'Voelde licht, hartslag mooi laag.',blokken:[
+  {fase:'Warming-up',omschrijving:'Inlopen, heel rustig',duurMin:10,tempo:'6:30',hartslag:'< 140'},
+  {fase:'Kern',omschrijving:'Gelijkmatig in zone 2',duurMin:30,tempo:'6:00',hartslag:'140-150'},
+  {fase:'Cooling-down',omschrijving:'Uitlopen en wandelen',duurMin:5,tempo:'6:45',hartslag:'< 135'}]},
+ {id:'vb2',vb:true,datum:addDays(-3),type:'Interval',titel:'6 × 800 m',doel:'Snelheid en VO2max',duurMin:55,afstandKm:9.2,status:'gedaan',notities:'Laatste twee zwaar.',blokken:[
+  {fase:'Warming-up',omschrijving:'Inlopen + 4 versnellingen van 80 m',duurMin:15,tempo:'6:15',hartslag:'< 145'},
+  {fase:'Kern',omschrijving:'6 × 800 m op 10 km-tempo, 2 min dribbel ertussen',duurMin:28,tempo:'4:40',hartslag:'170-180'},
+  {fase:'Cooling-down',omschrijving:'Rustig uitlopen',duurMin:12,tempo:'6:30',hartslag:'< 140'}]},
+ {id:'vb3',vb:true,datum:addDays(1),type:'Lange duurloop',titel:'Lange duurloop 16 km',doel:'Uithoudingsvermogen halve marathon',duurMin:100,afstandKm:16,status:'gepland',notities:'',blokken:[
+  {fase:'Warming-up',omschrijving:'Eerste 2 km extra rustig',duurMin:13,tempo:'6:30',hartslag:'< 140'},
+  {fase:'Kern',omschrijving:'12 km gelijkmatig, elke 30 min drinken',duurMin:74,tempo:'6:10',hartslag:'140-152'},
+  {fase:'Kern',omschrijving:'Laatste 2 km iets aanzetten',duurMin:11,tempo:'5:40',hartslag:'152-160'},
+  {fase:'Cooling-down',omschrijving:'Wandelen en stretchen',duurMin:5,tempo:'',hartslag:''}]}
+];
+
+let st={trainingen:[],sel:null,cfg:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.trainingen))st=Object.assign(st,s)}catch(e){}
+if(!localStorage.getItem(KEY)){st.trainingen=VOORBEELD();st.sel='vb3'}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+save();
+const sorted=()=>[...st.trainingen].sort((a,b)=>b.datum.localeCompare(a.datum));
+const byId=id=>st.trainingen.find(t=>t.id===id);
+
+/* --- configuratie --- */
+$('f-type').innerHTML=TYPES.map(t=>`<option>${t}</option>`).join('');
+const CF=['datum','type','duur','km','tempo','hf','doel','wens'];
+CF.forEach(k=>{const el=$('f-'+k);if(st.cfg[k]!=null&&k!=='datum')el.value=st.cfg[k];el.addEventListener('input',()=>{st.cfg[k]=el.value;save()})});
+$('f-datum').value=addDays(1);
+const cfg=()=>Object.fromEntries(CF.map(k=>[k,$('f-'+k).value.trim()]));
+
+const SCHEMA=`{
+  "titel": "korte titel",
+  "type": "${TYPES.join(' | ')}",
+  "doel": "wat deze training traint",
+  "duurMin": 50,
+  "afstandKm": 8.5,
+  "blokken": [
+    {"fase": "Warming-up | Kern | Herstel | Cooling-down", "omschrijving": "wat je doet", "duurMin": 10, "tempo": "6:15", "hartslag": "130-145"}
+  ],
+  "notities": "tips en aandachtspunten"
+}`;
+
+const historieTekst=()=>sorted().filter(t=>t.status==='gedaan').slice(0,6).map(t=>`- ${t.datum} ${t.type}: ${t.titel} (${t.duurMin} min${t.afstandKm?', '+t.afstandKm+' km':''})${t.notities?' – notitie: '+t.notities:''}`).join('\n')||'- (nog geen)';
+
+const maakPrompt=()=>{const c=cfg();return `Je bent mijn hardloopcoach. Maak één hardlooptraining voor mij.
+
+Instellingen:
+- Datum: ${c.datum||'-'}
+- Type: ${c.type}
+- Duur: ${c.duur||'-'} minuten${c.km?`\n- Afstand: ${c.km} km`:''}
+- Mijn rustige tempo: ${c.tempo||'onbekend'} min/km
+- Max. hartslag: ${c.hf||'onbekend'}
+- Doel: ${c.doel||'algemene conditie'}
+- Extra wensen: ${c.wens||'geen'}
+
+Mijn laatste trainingen:
+${historieTekst()}
+
+Geef je antwoord ALLEEN als JSON in exact dit formaat (geen extra tekst):
+${SCHEMA}`};
+
+const kopieer=async(txt,msgEl)=>{try{await navigator.clipboard.writeText(txt);msg(msgEl,'Gekopieerd. Plak het in je AI-chat.','ok')}catch(e){$('p-out').hidden=false;msg(msgEl,'Kopiëren lukte niet; selecteer de tekst hieronder handmatig.','err')}};
+const msg=(el,t,k)=>{el.textContent=t;el.className='msg '+(k||'')};
+
+$('b-prompt').onclick=()=>{$('p-out').textContent=maakPrompt();kopieer(maakPrompt(),$('m-prompt'))};
+$('b-toon').onclick=()=>{const p=$('p-out');p.textContent=maakPrompt();p.hidden=!p.hidden};
+
+const parseAI=txt=>{
+  let s=txt.replace(/```(json)?/gi,'');const a=s.indexOf('{'),b=s.lastIndexOf('}');
+  if(a<0||b<a)throw new Error('Geen JSON gevonden in het antwoord.');
+  const o=JSON.parse(s.slice(a,b+1));
+  if(!Array.isArray(o.blokken)||!o.blokken.length)throw new Error('Het antwoord bevat geen blokken.');
+  o.blokken=o.blokken.map(x=>({fase:FASE[x.fase]?x.fase:'Kern',omschrijving:String(x.omschrijving||''),duurMin:+x.duurMin||0,tempo:String(x.tempo||''),hartslag:String(x.hartslag||'')}));
+  return o;
+};
+
+$('b-save').onclick=()=>{
+  try{
+    const o=parseAI($('f-ant').value),c=cfg();
+    const t={id:'t'+Date.now(),datum:c.datum||today(),type:TYPES.includes(o.type)?o.type:c.type,titel:String(o.titel||c.type),doel:String(o.doel||c.doel||''),
+      duurMin:+o.duurMin||o.blokken.reduce((s,x)=>s+x.duurMin,0),afstandKm:+o.afstandKm||(+c.km||null),blokken:o.blokken,notities:String(o.notities||''),status:'gepland',aangemaakt:new Date().toISOString()};
+    st.trainingen.push(t);st.sel=t.id;save();$('f-ant').value='';msg($('m-save'),'');location.hash='training';
+  }catch(e){msg($('m-save'),e.message.startsWith('Unexpected')||e.name==='SyntaxError'?'De JSON in het antwoord is niet geldig. Vraag de AI om alleen geldige JSON.':e.message,'err')}
+};
+
+/* --- historie --- */
+const MND=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'];
+const dparts=d=>{const [y,m,dd]=d.split('-');return {d:+dd,m:MND[+m-1]}};
+const renderLijst=()=>{
+  const l=sorted();
+  $('lijst').innerHTML=l.length?l.map(t=>{const p=dparts(t.datum);return `<button class="item" data-id="${esc(t.id)}"><div class="date"><strong>${p.d}</strong><span>${p.m}</span></div><div><h3>${esc(t.titel)}</h3><small>${esc(t.type)} · ${esc(t.duurMin)} min${t.afstandKm?' · '+esc(t.afstandKm)+' km':''}</small></div><span class="tag ${t.status==='gedaan'?'done':''}">${t.status==='gedaan'?'Gedaan':'Gepland'}</span></button>`}).join('')
+   :'<div class="empty">Nog geen trainingen. Maak er een via Nieuw.</div>';
+};
+$('lijst').addEventListener('click',e=>{const b=e.target.closest('.item');if(b){st.sel=b.dataset.id;save();location.hash='training'}});
+
+/* --- trainingsformulier --- */
+let optOpen=false;
+const renderTraining=()=>{
+  const t=byId(st.sel)||sorted()[0];
+  if(!t){$('tview').innerHTML='<div class="empty">Kies een training in Historie.</div>';return}
+  st.sel=t.id;
+  const tot=t.blokken.reduce((s,x)=>s+(x.duurMin||0),0)||1;
+  const p=dparts(t.datum);
+  $('tview').innerHTML=`
+  <div class="hero">
+    <span class="tag ${t.status==='gedaan'?'done':''}">${t.status==='gedaan'?'Gedaan':'Gepland'} · ${p.d} ${p.m}</span>
+    <h2 style="margin-top:10px">${esc(t.titel)}</h2>
+    <div class="meta"><div><strong>${esc(t.duurMin)}′</strong>duur</div>${t.afstandKm?`<div><strong>${esc(t.afstandKm)}</strong>km</div>`:''}<div><strong>${esc(t.type)}</strong>type</div></div>
+    ${t.doel?`<p>${esc(t.doel)}</p>`:''}
+    <div class="bar">${t.blokken.map(x=>`<span style="width:${(x.duurMin||0)/tot*100}%;background:${FASE[x.fase]}"></span>`).join('')}</div>
+  </div>
+  <div class="card"><h2>Opbouw</h2>${t.blokken.map(x=>`
+    <div class="blk"><i style="background:${FASE[x.fase]}"></i><div><h3>${esc(x.fase)}${x.duurMin?` · ${esc(x.duurMin)} min`:''}</h3><p>${esc(x.omschrijving)}</p>
+    <div class="kv">${x.tempo?`<span>Tempo <b>${esc(x.tempo)}</b> /km</span>`:''}${x.hartslag?`<span>Hartslag <b>${esc(x.hartslag)}</b></span>`:''}</div></div></div>`).join('')}</div>
+  <div class="card"><h2>Notities</h2><textarea id="t-not" placeholder="Hoe ging het?">${esc(t.notities)}</textarea>
+    <div class="btns"><button class="pri" id="t-status">${t.status==='gedaan'?'Markeer als gepland':'Markeer als gedaan'}</button><button id="t-opt">Optimaliseer met AI</button><button id="t-del">Verwijder</button></div>
+    <div class="msg" id="m-t"></div></div>
+  <div class="card" id="opt" ${optOpen?'':'hidden'}><h2>Optimaliseren</h2>
+    <label for="o-wens">Wat wil je aanpassen?</label><textarea id="o-wens" placeholder="Bijv. korter, max 40 min, minder intensief"></textarea>
+    <div class="btns"><button class="pri" id="o-cp">Kopieer prompt</button></div>
+    <label for="o-ant">Plak het antwoord</label><textarea id="o-ant"></textarea>
+    <div class="btns"><button class="pri" id="o-save">Vervang training</button></div><div class="msg" id="m-o"></div></div>`;
+  $('t-not').oninput=e=>{t.notities=e.target.value;save()};
+  $('t-status').onclick=()=>{t.status=t.status==='gedaan'?'gepland':'gedaan';save();renderTraining()};
+  $('t-opt').onclick=()=>{optOpen=!optOpen;$('opt').hidden=!optOpen;if(optOpen)$('o-wens').focus()};
+  let delArm=false;
+  $('t-del').onclick=e=>{if(!delArm){delArm=true;e.target.textContent='Zeker weten?';return}st.trainingen=st.trainingen.filter(x=>x.id!==t.id);st.sel=null;save();location.hash='historie'};
+  $('o-cp').onclick=()=>{const {id,vb,aangemaakt,...kern}=t;kopieer(`Je bent mijn hardloopcoach. Pas deze training aan.\n\nWens: ${$('o-wens').value||'maak hem beter passend'}\n\nHuidige training:\n${JSON.stringify(kern,null,2)}\n\nGeef ALLEEN de aangepaste training als JSON in exact hetzelfde formaat:\n${SCHEMA}`,$('m-o'))};
+  $('o-save').onclick=()=>{try{const o=parseAI($('o-ant').value);Object.assign(t,{titel:String(o.titel||t.titel),doel:String(o.doel||t.doel),duurMin:+o.duurMin||o.blokken.reduce((s,x)=>s+x.duurMin,0),afstandKm:+o.afstandKm||t.afstandKm,blokken:o.blokken,notities:String(o.notities??t.notities)});if(TYPES.includes(o.type))t.type=o.type;save();optOpen=false;renderTraining();window.scrollTo(0,0)}catch(e){msg($('m-o'),e.name==='SyntaxError'?'De JSON in het antwoord is niet geldig.':e.message,'err')}};
+};
+
+/* --- data --- */
+const backup=()=>JSON.stringify({app:'trainingsapp',versie:1,datum:today(),trainingen:st.trainingen},null,1);
+$('b-dl').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backup()],{type:'application/json'}));a.download='trainingen-'+today()+'.json';document.body.append(a);a.click();a.remove();msg($('m-data'),'Backup gedownload.','ok')}catch(e){msg($('m-data'),'Downloaden lukte niet; gebruik Kopieer backup.','err')}};
+$('b-cp').onclick=()=>kopieer(backup(),$('m-data'));
+$('f-imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const o=JSON.parse(await f.text());const arr=Array.isArray(o)?o:o.trainingen;if(!Array.isArray(arr))throw 0;
+  const ids=new Set(st.trainingen.map(t=>t.id));let n=0;arr.forEach(t=>{if(t&&t.id&&t.datum&&Array.isArray(t.blokken)&&!ids.has(t.id)){st.trainingen.push(t);n++}});save();msg($('m-data'),n+' training(en) toegevoegd.','ok')}catch(_){msg($('m-data'),'Dit bestand is geen geldige backup.','err')}e.target.value=''};
+$('b-wis').onclick=()=>{const n=st.trainingen.length;st.trainingen=st.trainingen.filter(t=>!t.vb);save();msg($('m-vb'),(n-st.trainingen.length)+' voorbeeld(en) verwijderd.','ok')};
+$('b-vb').onclick=()=>{const ids=new Set(st.trainingen.map(t=>t.id));VOORBEELD().forEach(t=>{if(!ids.has(t.id))st.trainingen.push(t)});save();msg($('m-vb'),'Voorbeelden staan er weer.','ok')};
+
+/* --- routing --- */
+const KOP={nieuw:['Nieuwe training','Stel in, laat de AI genereren, plak terug.'],historie:['Historie','Al je trainingen, nieuwste eerst.'],training:['Training','Je trainingsformulier voor onderweg.'],data:['Data','Backup en voorbeelddata.']};
+const route=()=>{const v=KOP[location.hash.slice(1)]?location.hash.slice(1):'nieuw';
+  document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='v-'+v);
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  $('ttl').textContent=KOP[v][0];$('sub').textContent=KOP[v][1];
+  if(v==='historie')renderLijst();if(v==='training')renderTraining();window.scrollTo(0,0)};
+addEventListener('hashchange',route);route();
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
